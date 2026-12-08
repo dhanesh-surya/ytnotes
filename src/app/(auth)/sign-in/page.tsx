@@ -32,9 +32,14 @@ function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
         const msg = res.error.message || "Sign in failed";
         toast.error(status === 403 ? "Check your inbox — confirm your email first" : msg);
       } else {
-        router.push(next);
-        router.refresh();
+        window.location.assign(next);
       }
+    } catch (err) {
+      toast.error(
+        err instanceof Error && err.message
+          ? err.message
+          : "Sign in failed. Please try again."
+      );
     } finally {
       setBusy(false);
     }

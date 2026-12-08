@@ -35,8 +35,7 @@ export default function SignUpPage() {
         return;
       }
       toast.success("Account created successfully");
-      router.push("/dashboard");
-      router.refresh();
+      window.location.assign("/dashboard");
     } catch (err) {
       toast.error(
         err instanceof Error && err.message

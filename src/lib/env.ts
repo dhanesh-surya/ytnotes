@@ -63,6 +63,14 @@ const DEV_FALLBACK_SECRET = "dev-only-secret-change-me-in-production";
 
 export function authBaseUrl(): string {
   if (env.BETTER_AUTH_URL) return env.BETTER_AUTH_URL;
+  if (process.env.VERCEL) {
+    if (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+      return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+    }
+    if (process.env.VERCEL_URL) {
+      return `https://${process.env.VERCEL_URL}`;
+    }
+  }
   if (process.env.APP_URL) return env.APP_URL;
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
     return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
@@ -74,12 +82,16 @@ export function authBaseUrl(): string {
 }
 
 export function trustedAuthOrigins(): string[] {
-  const origins = new Set<string>([authBaseUrl()]);
+  const origins = new Set<string>([authBaseUrl(), env.APP_URL]);
+  if (env.BETTER_AUTH_URL) origins.add(env.BETTER_AUTH_URL);
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
     origins.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
   }
   if (process.env.VERCEL_URL) {
     origins.add(`https://${process.env.VERCEL_URL}`);
+  }
+  if (process.env.VERCEL_BRANCH_URL) {
+    origins.add(`https://${process.env.VERCEL_BRANCH_URL}`);
   }
   return Array.from(origins);
 }

@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { signOut as authSignOut } from "@/lib/auth/client";
 
 export function UserMenu({
   name,
@@ -15,6 +18,7 @@ export function UserMenu({
   lmsRole: string | null;
 }) {
   const [busy, setBusy] = useState(false);
+  const queryClient = useQueryClient();
 
   const initials = name
     .split(/\s+/)
@@ -38,26 +42,20 @@ export function UserMenu({
     lmsRole === "student" ? "bg-success" : "bg-secondary";
 
   async function signOut() {
+    if (busy) return;
     setBusy(true);
     try {
-      await fetch("/api/auth/sign-out", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-      });
-      document.cookie.split(";").forEach((c) => {
-        const name = c.split("=")[0].trim();
-        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;`;
-        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${window.location.hostname};`;
-      });
-      window.location.replace("/sign-in");
+      const res = await authSignOut();
+      if (res?.error) {
+        toast.error(res.error.message || "Failed to sign out. Please try again.");
+        setBusy(false);
+        return;
+      }
+      queryClient.clear();
+      window.location.replace("/?logged_out=1");
     } catch {
-      document.cookie.split(";").forEach((c) => {
-        const name = c.split("=")[0].trim();
-        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;`;
-        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${window.location.hostname};`;
-      });
-      window.location.replace("/sign-in");
+      toast.error("Failed to sign out. Please try again.");
+      setBusy(false);
     }
   }
 
@@ -118,8 +116,9 @@ export function UserMenu({
         )}
         <li><hr className="dropdown-divider" /></li>
         <li>
-          <button className="dropdown-item" onClick={signOut}>
-            <i className="fa-solid fa-right-from-bracket fa-fw me-2"></i> Sign out
+          <button className="dropdown-item" onClick={signOut} disabled={busy}>
+            <i className="fa-solid fa-right-from-bracket fa-fw me-2"></i>{" "}
+            {busy ? "Signing out..." : "Sign out"}
           </button>
         </li>
       </ul>
