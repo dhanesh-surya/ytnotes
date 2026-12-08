@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
     "pdfjs-dist",
     "mammoth",
   ],
+  outputFileTracingIncludes: {
+    "/api/**/*": ["./node_modules/pdfjs-dist/legacy/build/**/*"],
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "i.ytimg.com" },

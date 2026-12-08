@@ -73,6 +73,12 @@ export async function extractDocument(kind: DocumentKind, buf: Buffer): Promise<
   }
 
   // PDF — pdfjs-dist is ESM-only; Node.js requires the legacy build.
+  // Preload the worker onto globalThis.pdfjsWorker so serverless environments
+  // (like Vercel) don't fail trying to dynamically resolve pdf.worker.mjs.
+  const workerGlobal = globalThis as typeof globalThis & { pdfjsWorker?: unknown };
+  if (!workerGlobal.pdfjsWorker) {
+    workerGlobal.pdfjsWorker = await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
+  }
   const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const task = getDocument({ data: new Uint8Array(buf) });
   const doc = await task.promise;
