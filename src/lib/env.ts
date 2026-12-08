@@ -1,31 +1,58 @@
 import { z } from "zod";
 
-const serverEnvSchema = z.object({
-  NODE_ENV: z
-    .enum(["development", "test", "production"])
-    .default("development"),
+const emptyToUndefined = (val: unknown) =>
+  typeof val === "string" && val.trim() === "" ? undefined : val;
 
-  APP_URL: z.string().url().default("http://localhost:3000"),
-  BETTER_AUTH_URL: z.string().url().optional().default(""),
-  BETTER_AUTH_SECRET: z.string().min(1).optional().default(""),
+const optionalString = () => z.preprocess(emptyToUndefined, z.string().optional().default(""));
 
-  MONGODB_URI: z.string().min(1).optional().default(""),
-  MONGODB_DB: z.string().optional().default(""),
+export const serverEnvSchema = z.object({
+  NODE_ENV: z.preprocess(
+    emptyToUndefined,
+    z.enum(["development", "test", "production"]).default("development")
+  ),
 
-  QUEUE_DRIVER: z.enum(["auto", "memory", "bull"]).default("auto"),
-  UPSTASH_REDIS_URL: z.string().optional().default(""),
-  UPSTASH_REDIS_TOKEN: z.string().optional().default(""),
+  APP_URL: z.preprocess(
+    emptyToUndefined,
+    z.string().url().default("http://localhost:3000")
+  ),
+  BETTER_AUTH_URL: z.preprocess(
+    emptyToUndefined,
+    z.string().url().optional().default("")
+  ),
+  BETTER_AUTH_SECRET: optionalString(),
 
-  AI_PROVIDER: z.enum(["auto", "gemini", "stub"]).default("auto"),
-  GEMINI_API_KEY: z.string().optional().default(""),
-  GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
-  GEMINI_EMBEDDING_MODEL: z.string().default("gemini-embedding-001"),
+  MONGODB_URI: optionalString(),
+  MONGODB_DB: optionalString(),
 
-  RESEND_API_KEY: z.string().optional().default(""),
-  RESEND_FROM_EMAIL: z.string().default("Lumina <onboarding@resend.dev>"),
+  QUEUE_DRIVER: z.preprocess(
+    emptyToUndefined,
+    z.enum(["auto", "memory", "bull"]).default("auto")
+  ),
+  UPSTASH_REDIS_URL: optionalString(),
+  UPSTASH_REDIS_TOKEN: optionalString(),
 
-  GOOGLE_CLIENT_ID: z.string().optional().default(""),
-  GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
+  AI_PROVIDER: z.preprocess(
+    emptyToUndefined,
+    z.enum(["auto", "gemini", "stub"]).default("auto")
+  ),
+  GEMINI_API_KEY: optionalString(),
+  GEMINI_MODEL: z.preprocess(
+    emptyToUndefined,
+    z.string().default("gemini-2.5-flash")
+  ),
+  GEMINI_EMBEDDING_MODEL: z.preprocess(
+    emptyToUndefined,
+    z.string().default("gemini-embedding-001")
+  ),
+
+  RESEND_API_KEY: optionalString(),
+  RESEND_FROM_EMAIL: z.preprocess(
+    emptyToUndefined,
+    z.string().default("Lumina <onboarding@resend.dev>")
+  ),
+
+  GOOGLE_CLIENT_ID: optionalString(),
+  GOOGLE_CLIENT_SECRET: optionalString(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
